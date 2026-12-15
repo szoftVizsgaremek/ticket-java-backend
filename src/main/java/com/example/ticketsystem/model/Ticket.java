@@ -14,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity 
 @Table (name = "tickets")
@@ -46,6 +47,9 @@ public class Ticket {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Version
+    private long version;
 
     public Ticket() {}
 
@@ -123,4 +127,9 @@ public class Ticket {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+    
+    public long getVersion() {
+        return version;
+    }
+
 }

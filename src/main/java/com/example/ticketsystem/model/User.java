@@ -11,6 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "users")
@@ -40,6 +41,8 @@ public class User {
     private Instant createdAt;
     @Column(nullable = false, unique = true, length = 255)
     private String email;
+    @Version
+    private long version;
     
     public User() {}    
 
@@ -133,4 +136,9 @@ public class User {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    public long getVersion() {
+        return version;
+    }
+
 }

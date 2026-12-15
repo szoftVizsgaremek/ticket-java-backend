@@ -6,6 +6,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -46,6 +47,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<MessageResponse> handleNotFound(NotFoundException e) {
         MessageResponse body = new MessageResponse(e.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<MessageResponse> handleObjectOptimisticLockingFailure(ObjectOptimisticLockingFailureException e) {
+        MessageResponse body = new MessageResponse("This record was changed by someone else, please reload");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     @Override
