@@ -85,12 +85,15 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getById(
             @CookieValue(value = "session", required = false) String token,
-            @PathVariable String id
+            @PathVariable Long id
     ) {
-        UserResponse currentUser = authService.resolveUser(token);
-        
-        return "me".equals(id) ?
-            ResponseEntity.ok(currentUser) :  
-            ResponseEntity.ok(userService.getById(Long.valueOf(id)));
+        authService.requireUser(token);
+        return ResponseEntity.ok(userService.getById(id));
+    }
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getMe(
+            @CookieValue(value = "session", required = false) String token
+    ) {
+        return ResponseEntity.ok(authService.resolveUser(token));
     }
 }

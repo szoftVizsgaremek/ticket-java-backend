@@ -279,7 +279,6 @@ Who can update: a **superadmin**, or any user whose `jobTitle` **exactly equals*
 
 Known gaps in the current build:
 
-1. `GET /users/{id}` with a non-numeric id other than `me` currently returns **500** instead of 400.
 2. No CORS configuration was written during the build. If the frontend runs on a different origin, one must be added, with credentials allowed.
 3. No CSRF protection beyond `SameSite=Lax`. The `Secure` cookie flag is not set (fine for local HTTP, not for production).
 4. Sessions never expire on the server and are lost on restart.
