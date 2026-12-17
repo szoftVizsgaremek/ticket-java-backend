@@ -8,4 +8,6 @@ public record UpdateUserRequest(
     String password, 
     String role, 
     String jobTitle, 
-    LocalDate birthDate) {}
+    LocalDate birthDate,
+    String currentPassword
+) {}

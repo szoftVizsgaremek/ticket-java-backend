@@ -168,6 +168,9 @@ public class UserService {
             }
 
             if (req.password() != null) {
+                if (passwordPolicy.matches(req.currentPassword(), user.getHash())) {
+                    throw new BadRequestException("Current password is incorrect");
+                }
                 applyPassword(user, req.password(), true);
                 passwordChanged = AuditAction.PASSWORD_CHANGED; 
             }
