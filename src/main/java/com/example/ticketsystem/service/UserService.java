@@ -145,11 +145,14 @@ public class UserService {
         User user = userRepository.findActiveOrThrow(targetId);
         String callerRole = caller.getRole();
         String targetRole = user.getRole();
+        String currentJobTitle = user.getJobTitle();
+        String currentEmail = user.getEmail();
         boolean callerIsSelf = targetId.equals(caller.getId());
 
         AuditAction passwordReset = null;
         AuditAction passwordChanged = null;
         AuditAction roleChanged = null;
+        
 
         if(Roles.SUPERADMIN.equals(callerRole)) {
             
@@ -210,6 +213,15 @@ public class UserService {
             userRepository.saveAndFlush(user);    
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Email already exists");
+        }
+
+        if (!currentEmail.equals(user.getEmail())) {
+            String details = String.format("%s -> %s", currentEmail, user.getEmail());
+            auditService.log(caller, user, AuditAction.EMAIL_CHANGED, details);
+        }
+        if (!currentJobTitle.equals(user.getJobTitle())) {
+            String details = String.format("%s -> %s", currentJobTitle, user.getJobTitle());
+            auditService.log(caller, user, AuditAction.JOB_TITLE_CHANGED, details);
         }
         
         if (passwordChanged != null) {
