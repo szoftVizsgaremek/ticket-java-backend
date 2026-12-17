@@ -51,7 +51,7 @@ public class UserService {
         );
     }
     public UserResponse toResponseFor(User viewer, User target) {
-        if (Roles.isAdminOrAbove(viewer.getRole()) ) {
+        if (Roles.isAdminOrAbove(viewer.getRole()) || viewer.getId().equals(target.getId()) ) {
             return toResponse(target);
         } else {
 
@@ -92,12 +92,19 @@ public class UserService {
         }
     }
 
+
+    // Maybe would look better in PaswordPoilicy.java
+    private void requireCurrentPassword(User user, String currentPassword) {
+    if (!passwordPolicy.matches(currentPassword, user.getHash())) {
+        throw new BadRequestException("Current password is incorrect");
+    }
+}
     private void applyPassword(User user, String newPassword, boolean selfChange) {
         if (passwordPolicy.matches(newPassword, user.getHash())) {
             throw new BadRequestException("New password can't match previous password");
         }
         user.setHash(passwordPolicy.hash(newPassword));
-        user.setPasswordChangedAt(Instant.now());
+        user.setPasswordChangedAt(selfChange ? Instant.now() : null);
     }
 
     @Transactional 
@@ -159,6 +166,10 @@ public class UserService {
             applyProfile(user, req);
 
             if (req.password() != null) {
+                requireCurrentPassword(user, user.getHash());
+                if (!passwordPolicy.matches(req.currentPassword(), user.getHash())) {
+                    throw new BadRequestException("Current password is incorrect");
+                }
                 applyPassword(user, req.password(), callerIsSelf);
                 if (callerIsSelf) {
                     passwordChanged = AuditAction.PASSWORD_CHANGED;
@@ -187,9 +198,7 @@ public class UserService {
             }
 
             if (req.password() != null) {
-                if (passwordPolicy.matches(req.currentPassword(), user.getHash())) {
-                    throw new BadRequestException("Current password is incorrect");
-                }
+                requireCurrentPassword(user, user.getHash());
                 applyPassword(user, req.password(), true);
                 passwordChanged = AuditAction.PASSWORD_CHANGED; 
             }
@@ -216,8 +225,7 @@ public class UserService {
         }
 
         if (!currentEmail.equals(user.getEmail())) {
-            String details = String.format("%s -> %s", currentEmail, user.getEmail());
-            auditService.log(caller, user, AuditAction.EMAIL_CHANGED, details);
+            auditService.log(caller, user, AuditAction.EMAIL_CHANGED, null);
         }
         if (!currentJobTitle.equals(user.getJobTitle())) {
             String details = String.format("%s -> %s", currentJobTitle, user.getJobTitle());
