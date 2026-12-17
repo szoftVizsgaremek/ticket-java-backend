@@ -50,6 +50,22 @@ public class UserService {
             user.getEmail()
         );
     }
+    public UserResponse toResponseFor(User viewer, User target) {
+        if (Roles.isAdminOrAbove(viewer.getRole()) ) {
+            return toResponse(target);
+        } else {
+
+            return new UserResponse(
+                target.getId(),
+                target.getName(),
+                target.getUsername(),
+                null,
+                target.getRole(),
+                target.getJobTitle(),
+                target.isActive(),
+                null
+        );}
+    }
 
     public UserSummary toSummary(User user) {
         return new UserSummary(
@@ -238,15 +254,15 @@ public class UserService {
         auditService.log(caller, user, AuditAction.USER_REACTIVATED, null);
     }
 
-    public List<UserResponse> listAll() {
+    public List<UserResponse> listAll(User viewer) {
         return userRepository.findAllByActiveTrueOrderByNameAsc()
             .stream()
-            .map(user -> toResponse(user))
+            .map(user -> toResponseFor(viewer, user))
             .toList();
     }
 
-    public UserResponse getById(Long id) {
+    public UserResponse getById(Long id, User viewer) {
         User user = userRepository.findOrThrow(id);
-        return toResponse(user);
+        return toResponseFor(viewer ,user);
     }
 }

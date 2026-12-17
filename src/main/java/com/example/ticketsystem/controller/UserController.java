@@ -78,8 +78,8 @@ public class UserController {
     public ResponseEntity<List<UserResponse>> list(
             @CookieValue(value= "session", required = false) String token
     ) {
-        authService.requireUser(token);
-        return ResponseEntity.ok(userService.listAll());
+        User viewer = authService.requireUser(token);
+        return ResponseEntity.ok(userService.listAll(viewer));
     }
 
     @GetMapping("/{id}")
@@ -87,8 +87,8 @@ public class UserController {
             @CookieValue(value = "session", required = false) String token,
             @PathVariable Long id
     ) {
-        authService.requireUser(token);
-        return ResponseEntity.ok(userService.getById(id));
+        User viewer = authService.requireUser(token);
+        return ResponseEntity.ok(userService.getById(id, viewer));
     }
     @GetMapping("/me")
     public ResponseEntity<UserResponse> getMe(
