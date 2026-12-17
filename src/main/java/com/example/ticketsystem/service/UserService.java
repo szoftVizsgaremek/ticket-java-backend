@@ -76,7 +76,7 @@ public class UserService {
         }
     }
 
-    private void applyPassword(User user, String newPassword) {
+    private void applyPassword(User user, String newPassword, boolean selfChange) {
         if (passwordPolicy.matches(newPassword, user.getHash())) {
             throw new BadRequestException("New password can't match previous password");
         }
@@ -140,7 +140,7 @@ public class UserService {
             applyProfile(user, req);
 
             if (req.password() != null) {
-                applyPassword(user, req.password());
+                applyPassword(user, req.password(), callerIsSelf);
                 if (callerIsSelf) {
                     passwordChanged = AuditAction.PASSWORD_CHANGED;
                 } else {
@@ -168,7 +168,7 @@ public class UserService {
             }
 
             if (req.password() != null) {
-                applyPassword(user, req.password());
+                applyPassword(user, req.password(), true);
                 passwordChanged = AuditAction.PASSWORD_CHANGED; 
             }
             
@@ -180,7 +180,7 @@ public class UserService {
             applyProfile(user, req);
             
             if (req.password() != null) {
-                applyPassword(user, req.password());
+                applyPassword(user, req.password(), false);
                 passwordReset = AuditAction.PASSWORD_RESET;
             }
         } else {
@@ -230,6 +230,7 @@ public class UserService {
         }
 
         user.setActive(true);
+        user.setPasswordChangedAt(null);
         userRepository.save(user);
         auditService.log(caller, user, AuditAction.USER_REACTIVATED, null);
     }
