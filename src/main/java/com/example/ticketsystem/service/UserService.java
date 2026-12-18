@@ -208,7 +208,7 @@ public class UserService {
             applyProfile(user, req);
             
             if (req.password() != null) {
-                applyPassword(user, req.currentPassword(), false);
+                applyPassword(user, req.password(), false);
                 passwordReset = AuditAction.PASSWORD_RESET;
             }
         } else {
