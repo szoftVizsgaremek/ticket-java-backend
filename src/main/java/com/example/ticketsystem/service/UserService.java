@@ -166,7 +166,7 @@ public class UserService {
             applyProfile(user, req);
 
             if (req.password() != null) {
-                if (callerIsSelf) {requireCurrentPassword(user, user.getHash());}
+                if (callerIsSelf) {requireCurrentPassword(user, req.currentPassword());}
                 applyPassword(user, req.password(), callerIsSelf);
                 if (callerIsSelf) {
                     passwordChanged = AuditAction.PASSWORD_CHANGED;
@@ -195,7 +195,7 @@ public class UserService {
             }
 
             if (req.password() != null) {
-                requireCurrentPassword(user, user.getHash());
+                requireCurrentPassword(user, req.currentPassword());
                 applyPassword(user, req.password(), true);
                 passwordChanged = AuditAction.PASSWORD_CHANGED; 
             }
@@ -208,7 +208,7 @@ public class UserService {
             applyProfile(user, req);
             
             if (req.password() != null) {
-                applyPassword(user, req.password(), false);
+                applyPassword(user, req.currentPassword(), false);
                 passwordReset = AuditAction.PASSWORD_RESET;
             }
         } else {
