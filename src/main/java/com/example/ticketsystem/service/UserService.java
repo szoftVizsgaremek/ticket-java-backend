@@ -166,10 +166,7 @@ public class UserService {
             applyProfile(user, req);
 
             if (req.password() != null) {
-                requireCurrentPassword(user, user.getHash());
-                if (!passwordPolicy.matches(req.currentPassword(), user.getHash())) {
-                    throw new BadRequestException("Current password is incorrect");
-                }
+                if (callerIsSelf) {requireCurrentPassword(user, user.getHash());}
                 applyPassword(user, req.password(), callerIsSelf);
                 if (callerIsSelf) {
                     passwordChanged = AuditAction.PASSWORD_CHANGED;
