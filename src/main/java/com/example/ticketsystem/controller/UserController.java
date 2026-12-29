@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.ticketsystem.dto.request.CreateUserRequest;
 import com.example.ticketsystem.dto.request.UpdateUserRequest;
 import com.example.ticketsystem.dto.response.UserResponse;
+import com.example.ticketsystem.exception.BadRequestException;
 import com.example.ticketsystem.model.User;
 import com.example.ticketsystem.service.AuthService;
 import com.example.ticketsystem.service.UserService;
@@ -85,10 +86,19 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getById(
             @CookieValue(value = "session", required = false) String token,
-            @PathVariable Long id
+            @PathVariable String id
     ) {
         User viewer = authService.requireUser(token);
-        return ResponseEntity.ok(userService.getById(id, viewer));
+        Long targetId = "me".equals(id) ? viewer.getId() : parseId(id);
+        return ResponseEntity.ok(userService.getById(targetId, viewer));
+    }
+
+    private Long parseId(String raw) {
+        try {
+            return Long.valueOf(raw);
+        } catch (NumberFormatException e) {
+            throw new BadRequestException("Invalid id");
+        }
     }
     @GetMapping("/me")
     public ResponseEntity<UserResponse> getMe(

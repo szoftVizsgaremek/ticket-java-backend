@@ -93,12 +93,13 @@ public class UserService {
     }
 
 
-    // Maybe would look better in PaswordPoilicy.java
+    // Maybe would look better in PasswordPolicy.java
     private void requireCurrentPassword(User user, String currentPassword) {
-    if (!passwordPolicy.matches(currentPassword, user.getHash())) {
-        throw new BadRequestException("Current password is incorrect");
+        if (currentPassword == null || !passwordPolicy.matches(currentPassword, user.getHash())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
     }
-}
+
     private void applyPassword(User user, String newPassword, boolean selfChange) {
         if (passwordPolicy.matches(newPassword, user.getHash())) {
             throw new BadRequestException("New password can't match previous password");
@@ -161,21 +162,23 @@ public class UserService {
         AuditAction roleChanged = null;
         
 
-        if(Roles.SUPERADMIN.equals(callerRole)) {
-            
+        if (Roles.SUPERADMIN.equals(callerRole)) {
+
             applyProfile(user, req);
 
             if (req.password() != null) {
-                if (callerIsSelf) {requireCurrentPassword(user, req.currentPassword());}
+                if (callerIsSelf) {
+                    requireCurrentPassword(user, req.currentPassword());
+                }
                 applyPassword(user, req.password(), callerIsSelf);
                 if (callerIsSelf) {
                     passwordChanged = AuditAction.PASSWORD_CHANGED;
                 } else {
                     passwordReset = AuditAction.PASSWORD_RESET;
                 }
-                    
             }
-            if (req.role() != null ) {
+
+            if (req.role() != null) {
                 if (Roles.isValid(req.role())) {
                     user.setRole(req.role());
                     roleChanged = AuditAction.ROLE_CHANGED;
@@ -185,22 +188,22 @@ public class UserService {
             }
         } else if (callerIsSelf) {
             if (
-                    req.name() != null && !req.name().isBlank() ||
-                    req.email() != null && !req.email().isBlank() ||
-                    req.role() != null && !req.role().isBlank() ||
-                    req.jobTitle() != null && !req.jobTitle().isBlank() ||
+                    req.name() != null ||
+                    req.email() != null ||
+                    req.role() != null ||
+                    req.jobTitle() != null ||
                     req.birthDate() != null
-                ) {
+            ) {
                 throw new ForbiddenException("Forbidden");
             }
 
             if (req.password() != null) {
                 requireCurrentPassword(user, req.currentPassword());
                 applyPassword(user, req.password(), true);
-                passwordChanged = AuditAction.PASSWORD_CHANGED; 
+                passwordChanged = AuditAction.PASSWORD_CHANGED;
             }
-            
-        } else if(UserPermissions.canManage(caller, user)) {
+
+        } else if (UserPermissions.canManage(caller, user)) {
             if (req.role() != null) {
                 throw new ForbiddenException("Forbidden");    
             }
@@ -260,6 +263,10 @@ public class UserService {
     @Transactional 
     public void reactivate(Long targetId, User caller) {
         User user = userRepository.findOrThrow(targetId);
+
+        if (user.isActive()) {
+            throw new ConflictException("User is already active");
+        }
 
         if (!UserPermissions.canManage(caller, user)) {
             throw new ForbiddenException("Forbidden");

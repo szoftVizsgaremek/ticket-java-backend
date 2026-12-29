@@ -30,18 +30,23 @@ public class AuthService {
     }
 
     public User requireUser(String token) {
-        if(token == null) {
+        if (token == null) {
             throw new UnauthorizedException("Not authenticated");
         }
 
         Long id = sessionStore.resolve(token);
-        
+
         if (id == null) {
             throw new UnauthorizedException("Not authenticated");
         }
         User user = userRepository.findById(id)
-            .orElseThrow( () -> new UnauthorizedException("Not authenticated"));
-            
+            .orElseThrow(() -> new UnauthorizedException("Not authenticated"));
+
+        if (!user.isActive()) {
+            sessionStore.invalidate(token);
+            throw new UnauthorizedException("Not authenticated");
+        }
+
         return user;
     }
 
@@ -62,10 +67,7 @@ public class AuthService {
 
     public UserResponse resolveUser(String token) {
         User user = requireUser(token);
-        if(!user.isActive()) {
-            throw new UnauthorizedException("Not authenticated");
-        }
-        return userService.toResponse((user));
+        return userService.toResponse(user);
     }
 
     public LoginResult login(String username, String password){
